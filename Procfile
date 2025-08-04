@@ -1,0 +1,1 @@
+web: java -Dserver.port=$PORT -Dspring.profiles.active=heroku -jar target/cognitive-helpdesk-1.0.0.jar 

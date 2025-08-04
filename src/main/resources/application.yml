@@ -1,0 +1,90 @@
+spring:
+  application:
+    name: cognitive-helpdesk
+  
+  # H2 Database Configuration
+  datasource:
+    url: jdbc:h2:mem:helpdesk_db
+    driverClassName: org.h2.Driver
+    username: sa
+    password: 
+  
+  # JPA/Hibernate Configuration
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  
+  # H2 Console (for development/debugging)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  # Thymeleaf Configuration
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+    mode: HTML
+
+# Server Configuration
+server:
+  port: 8080
+
+# Logging Configuration
+logging:
+  level:
+    com.vibecoding.cognitiveHelpdesk: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+---
+# Production Profile for Heroku
+spring:
+  config:
+    activate:
+      on-profile: heroku
+  
+  application:
+    name: cognitive-helpdesk
+  
+  # PostgreSQL Database Configuration
+  datasource:
+    url: ${DATABASE_URL}
+    driverClassName: org.postgresql.Driver
+    
+  # JPA/Hibernate Configuration for PostgreSQL
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+  
+  # H2 Console disabled in production
+  h2:
+    console:
+      enabled: false
+  
+  # Thymeleaf Configuration for Production
+  thymeleaf:
+    cache: true
+    encoding: UTF-8
+    mode: HTML
+
+# Server Configuration for Heroku
+server:
+  port: ${PORT:8080}
+
+# Production Logging Configuration
+logging:
+  level:
+    com.vibecoding.cognitiveHelpdesk: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN 

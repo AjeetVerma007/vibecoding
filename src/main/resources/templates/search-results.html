@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle + ' - Cognitive Helpdesk'}">Search Results - Cognitive Helpdesk</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+            color: white !important;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        .search-result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-robot"></i> Cognitive Helpdesk
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/submit-ticket"><i class="bi bi-plus-circle"></i> Submit Ticket</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/my-tickets"><i class="bi bi-ticket"></i> My Tickets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/knowledge-base"><i class="bi bi-book"></i> Knowledge Base</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/all-tickets"><i class="bi bi-list-task"></i> All Tickets</a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/select-user"><i class="bi bi-person-circle"></i> Switch User</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid mt-4">
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="display-4">
+                    <i class="bi bi-search text-info"></i> 
+                    Search Results
+                </h1>
+                <p class="lead text-muted">
+                    Found <strong th:text="${#lists.size(tickets)}">0</strong> tickets matching 
+                    "<strong th:text="${keyword}">search term</strong>"
+                </p>
+            </div>
+        </div>
+
+        <!-- Search Again -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <form method="get" action="/search" class="d-flex">
+                    <input type="text" class="form-control" name="keyword" 
+                           th:value="${keyword}" placeholder="Search tickets...">
+                    <button type="submit" class="btn btn-primary ms-2">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <a href="/" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Search Results -->
+        <div class="row">
+            <div class="col-12">
+                <div th:if="${!#lists.isEmpty(tickets)}" class="row">
+                    <div th:each="ticket : ${tickets}" class="col-md-6 col-lg-4 mb-4">
+                        <div class="card search-result-card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">
+                                    <strong>Ticket #<span th:text="${ticket.id}">123</span></strong>
+                                </h6>
+                                <span class="badge" 
+                                      th:classappend="${'bg-' + (ticket.status.name() == 'OPEN' ? 'warning' : 
+                                                      ticket.status.name() == 'IN_PROGRESS' ? 'primary' : 
+                                                      ticket.status.name() == 'RESOLVED' ? 'success' : 
+                                                      ticket.status.name() == 'ESCALATED' ? 'danger' : 'secondary')}"
+                                      th:text="${ticket.status}">
+                                    Status
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="card-title" th:text="${ticket.title}">Ticket Title</h6>
+                                <p class="card-text text-muted small" 
+                                   th:text="${#strings.abbreviate(ticket.description, 100)}">
+                                    Ticket description...
+                                </p>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">User:</small>
+                                    <span th:text="${ticket.user.name}">User Name</span>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">Priority:</small>
+                                    <span class="badge ms-1" 
+                                          th:classappend="${'bg-' + (ticket.priority.name() == 'LOW' ? 'success' : 
+                                                          ticket.priority.name() == 'MEDIUM' ? 'warning' : 
+                                                          ticket.priority.name() == 'HIGH' ? 'warning' : 'danger')}"
+                                          th:text="${ticket.priority}">
+                                        Priority
+                                    </span>
+                                </div>
+                                
+                                <div class="mb-2" th:if="${ticket.category}">
+                                    <small class="text-muted">Category:</small>
+                                    <span class="badge bg-info ms-1" th:text="${ticket.category.name}">Category</span>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <small class="text-muted">
+                                        Created: <span th:text="${#temporals.format(ticket.createdAt, 'MMM dd, HH:mm')}">Date</span>
+                                    </small>
+                                </div>
+                                
+                                <div th:if="${ticket.resolvedByAi}" class="alert alert-info py-1">
+                                    <i class="bi bi-robot"></i> <small>Resolved by AI</small>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <a th:href="@{/ticket/{id}(id=${ticket.id})}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- No results message -->
+                <div th:if="${#lists.isEmpty(tickets)}" class="text-center py-5">
+                    <i class="bi bi-search display-1 text-muted mb-3"></i>
+                    <h3 class="text-muted">No Tickets Found</h3>
+                    <p class="text-muted">
+                        No tickets match your search for "<strong th:text="${keyword}">search term</strong>".
+                    </p>
+                    <div class="row justify-content-center mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Try these suggestions:</h6>
+                                    <ul class="text-start">
+                                        <li>Check your spelling</li>
+                                        <li>Use different keywords</li>
+                                        <li>Try more general terms</li>
+                                        <li>Browse the knowledge base</li>
+                                    </ul>
+                                    <a href="/knowledge-base" class="btn btn-outline-primary">
+                                        <i class="bi bi-book"></i> Browse Knowledge Base
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8">
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-robot"></i> 
+                        Cognitive Helpdesk Assistant - Smart support with AI-powered solutions
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <small class="text-muted">
+                        Powered by Spring Boot & AI
+                    </small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle + ' - Cognitive Helpdesk'}">Submit Ticket - Cognitive Helpdesk</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+            color: white !important;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .navbar-brand:hover {
+            color: #e0e0e0 !important;
+        }
+        
+        .form-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .ai-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .form-select-lg {
+            padding: 12px 16px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            transition: all 0.3s ease;
+            min-width: 300px;
+            width: 100%;
+        }
+        
+        .form-select-lg:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+            transform: translateY(-1px);
+        }
+        
+        .form-select-lg option {
+            padding: 8px 12px;
+            white-space: normal;
+            word-wrap: break-word;
+            line-height: 1.4;
+            min-height: 40px;
+        }
+        
+        optgroup {
+            font-weight: bold;
+            color: #495057;
+            background-color: #f8f9fa;
+            padding: 6px 12px;
+        }
+        
+        /* Custom dropdown styling */
+        .enhanced-dropdown {
+            position: relative;
+        }
+        
+        .enhanced-dropdown select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 12px center;
+            background-repeat: no-repeat;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+        
+        /* Responsive dropdown adjustments */
+        @media (max-width: 768px) {
+            .form-select-lg {
+                font-size: 1rem;
+                padding: 10px 14px;
+                min-width: auto;
+            }
+            
+            .form-select-lg option {
+                padding: 6px 10px;
+                min-height: 35px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* Improve dropdown readability */
+        .form-select-lg optgroup {
+            color: #0d6efd;
+            background-color: #e7f3ff;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .form-select-lg option:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .enhanced-input {
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .enhanced-input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+            transform: translateY(-1px);
+        }
+        
+        .header-title {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-robot"></i> Cognitive Helpdesk
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/submit-ticket"><i class="bi bi-plus-circle"></i> Submit Ticket</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/my-tickets"><i class="bi bi-ticket"></i> My Tickets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/knowledge-base"><i class="bi bi-book"></i> Knowledge Base</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/all-tickets"><i class="bi bi-list-task"></i> All Tickets</a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/select-user"><i class="bi bi-person-circle"></i> Switch User</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid mt-4">
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="form-container">
+            <!-- Header -->
+            <div class="row mb-4">
+                <div class="col-12 text-center">
+                    <h1 class="display-3 header-title">
+                        <i class="bi bi-plus-circle text-primary"></i> 
+                        Submit New Ticket
+                    </h1>
+                    <p class="lead text-muted fs-4">
+                        🚀 Describe your issue and get <strong class="text-primary">instant AI-powered assistance</strong>
+                    </p>
+                    <div class="alert alert-success d-inline-block">
+                        <i class="bi bi-clock"></i> <strong>Average Response Time:</strong> Under 30 seconds!
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Info Card -->
+            <div class="card ai-info mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-robot"></i> How Our AI Assistant Helps
+                    </h5>
+                    <ul class="card-text mb-0">
+                        <li>Instantly analyzes your issue description</li>
+                        <li>Suggests solutions from our knowledge base</li>
+                        <li>Auto-categorizes tickets for faster resolution</li>
+                        <li>Escalates to human agents when needed</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Ticket Form -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" action="/submit-ticket">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="userId" class="form-label">
+                                    <i class="bi bi-person"></i> Select User <span class="text-danger">*</span>
+                                </label>
+                                <div class="enhanced-dropdown">
+                                    <select class="form-select form-select-lg" id="userId" name="userId" required>
+                                        <option value="" disabled selected>👤 Choose who needs support</option>
+                                        <optgroup label="👥 Available Users">
+                                            <option th:each="user : ${users}" 
+                                                    th:value="${user.id}" 
+                                                    th:text="${'👤 ' + user.name + ' (' + user.department + ')'}">
+                                                👤 User Name (Department)
+                                            </option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                <div class="form-text text-primary">
+                                    <i class="bi bi-info-circle"></i> Select the person who needs help with this issue
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="categoryId" class="form-label">
+                                    <i class="bi bi-tags"></i> Issue Category <span class="text-muted">(Optional)</span>
+                                </label>
+                                <div class="enhanced-dropdown">
+                                    <select class="form-select form-select-lg" id="categoryId" name="categoryId">
+                                        <option value="" selected>🤖 Let AI choose the best category</option>
+                                        <optgroup label="📂 Select Category">
+                                            <option th:each="category : ${categories}" 
+                                                    th:value="${category.id}" 
+                                                    th:text="${'📋 ' + category.name}"
+                                                    th:data-color="${category.color}">
+                                                📋 Category Name
+                                            </option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                <div class="form-text text-success">
+                                    <i class="bi bi-magic"></i> Our AI will automatically categorize your ticket for faster resolution
+                                </div>
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <strong>Categories:</strong> Hardware, Software, Network, Account, General
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="title" class="form-label">
+                                <i class="bi bi-card-heading"></i> Issue Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control enhanced-input form-control-lg" id="title" name="title" 
+                                   placeholder="💭 Brief, clear description of your issue" required maxlength="200">
+                            <div class="form-text text-info">
+                                <i class="bi bi-lightbulb"></i> Example: "Excel crashes when opening large spreadsheets" or "Can't connect to WiFi"
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text"></i> Detailed Description <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control enhanced-input" id="description" name="description" rows="8" 
+                                      placeholder="📝 Please describe your issue in detail:
+
+🎯 What you were trying to do:
+(e.g., Opening a large Excel file for monthly reports)
+
+❌ What happened instead:
+(e.g., Excel crashed with error message 'Application has stopped working')
+
+🔍 Error messages (if any):
+(Copy exact error messages here)
+
+🛠️ Steps you've already tried:
+(e.g., Restarted Excel, restarted computer)" 
+                                      required></textarea>
+                            <div class="form-text text-warning">
+                                <i class="bi bi-magic"></i> <strong>Pro Tip:</strong> The more details you provide, the better our AI can help you! 
+                                Include screenshots, error codes, and exact steps to reproduce the issue.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/" class="btn btn-outline-secondary me-md-2">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send"></i> Submit Ticket
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-question-circle"></i> Need Help Writing Your Ticket?</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-success">✓ Good Example:</h6>
+                            <p class="small text-muted">
+                                <strong>Title:</strong> "Excel crashes when opening large spreadsheets"<br>
+                                <strong>Description:</strong> "When I try to open spreadsheets larger than 10MB in Excel 2019, 
+                                the application crashes with error code 0x80040154. This started happening after the last Windows update. 
+                                I've tried restarting Excel and my computer."
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-danger">✗ Poor Example:</h6>
+                            <p class="small text-muted">
+                                <strong>Title:</strong> "Excel not working"<br>
+                                <strong>Description:</strong> "Excel is broken. Please fix it."
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6>Common Issue Categories:</h6>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <strong class="text-danger">Hardware:</strong>
+                                    <ul class="small">
+                                        <li>Computer won't start</li>
+                                        <li>Monitor issues</li>
+                                        <li>Printer problems</li>
+                                        <li>Keyboard/mouse</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong class="text-primary">Software:</strong>
+                                    <ul class="small">
+                                        <li>Application crashes</li>
+                                        <li>Installation issues</li>
+                                        <li>Slow performance</li>
+                                        <li>Update problems</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong class="text-success">Network:</strong>
+                                    <ul class="small">
+                                        <li>WiFi connectivity</li>
+                                        <li>VPN issues</li>
+                                        <li>Email problems</li>
+                                        <li>Internet access</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong class="text-warning">Account:</strong>
+                                    <ul class="small">
+                                        <li>Password reset</li>
+                                        <li>Account locked</li>
+                                        <li>Access permissions</li>
+                                        <li>Login issues</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8">
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-robot"></i> 
+                        Cognitive Helpdesk Assistant - Smart support with AI-powered solutions
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <small class="text-muted">
+                        Powered by Spring Boot & AI
+                    </small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Character count for title
+        document.getElementById('title').addEventListener('input', function() {
+            const remaining = 200 - this.value.length;
+            const helpText = this.nextElementSibling;
+            if (remaining < 20) {
+                helpText.textContent = `${remaining} characters remaining`;
+                helpText.className = remaining < 0 ? 'form-text text-danger' : 'form-text text-warning';
+            } else {
+                helpText.textContent = 'Provide a clear, concise title for your issue';
+                helpText.className = 'form-text';
+            }
+        });
+    </script>
+</body>
+</html> 
